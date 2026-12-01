@@ -9,6 +9,19 @@
 Changes
 =======
 
+Version v7.0.1 (released 2026-12-01)
+
+- fix(zip): limit central directory size and warn on misaligned limits
+    * The size of the central directory is capped to 512 bytes per allowed
+      file (PREVIEWER_ZIP_MAX_FILES), and the parsed files are counted too,
+      as the declared number of files can be understated.
+    * A warning is logged on startup when PREVIEWER_ZIP_MAX_FILES differs
+      from RECORDS_RESOURCES_ZIP_MAX_ENTRIES.
+- fix(webarchive): better document security aspects
+- fix(ipynb): disable image embedding
+    * Relative image paths in notebooks are no longer inlined from the
+      server's disk. Attachments, plot outputs and image URLs still render.
+
 Version v7.0.0 (released 2026-11-04)
 
 - feat(pdfjs): bump pdfjs-dist to v6.x
