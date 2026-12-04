@@ -28,7 +28,6 @@ previewer = WebpackThemeBundle(
                 "bootstrap-sass": "~3.3.5",
                 "leaflet": "^1.9.4",
                 "papaparse": "^5.4.1",
-                "flightjs": "~1.5.1",
                 "font-awesome": "~4.5.0",
                 "jquery": "^3.3.1",
                 "pdfjs-dist": "^6.0",
@@ -82,7 +81,6 @@ previewer = WebpackThemeBundle(
             },
             dependencies={
                 "ajv": "^8.0.0",
-                "flightjs": "~1.5.1",
                 "font-awesome": "~4.5.0",
                 "jquery": "^3.3.1",
                 "leaflet": "^1.9.4",
