@@ -7,19 +7,6 @@
  Invenio-Previewer
 ===================
 
-.. image:: https://img.shields.io/github/license/inveniosoftware/invenio-previewer.svg
-        :target: https://github.com/inveniosoftware/invenio-previewer/blob/master/LICENSE
-
-.. image:: https://img.shields.io/travis/inveniosoftware/invenio-previewer.svg
-        :target: https://travis-ci.org/inveniosoftware/invenio-previewer
-
-.. image:: https://img.shields.io/coveralls/inveniosoftware/invenio-previewer.svg
-        :target: https://coveralls.io/r/inveniosoftware/invenio-previewer
-
-.. image:: https://img.shields.io/pypi/v/invenio-previewer.svg
-        :target: https://pypi.org/pypi/invenio-previewer
-
-
 Invenio module for previewing files.
 
 Features:
