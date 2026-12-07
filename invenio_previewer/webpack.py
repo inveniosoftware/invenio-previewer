@@ -80,7 +80,6 @@ previewer = WebpackThemeBundle(
                 "web_archive_css": "./scss/invenio_previewer/web_archive.scss",
             },
             dependencies={
-                "ajv": "^8.0.0",
                 "font-awesome": "~4.5.0",
                 "jquery": "^3.3.1",
                 "leaflet": "^1.9.4",
