@@ -8,6 +8,7 @@ import os
 
 import nbformat
 from flask import current_app, render_template
+from invenio_db.utils import read_only_session
 from invenio_i18n import gettext as _
 from nbconvert import HTMLExporter
 from traitlets.config import Config
@@ -60,6 +61,7 @@ def can_preview(file):
     )
 
 
+@read_only_session()
 def preview(file):
     """Render the IPython Notebook."""
     body, resources = render(file)
