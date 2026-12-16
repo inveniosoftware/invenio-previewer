@@ -5,6 +5,7 @@
 
 import mistune
 from flask import current_app, render_template
+from invenio_db.utils import read_only_session
 
 from ..proxies import current_previewer
 from ..utils import detect_encoding
@@ -40,6 +41,7 @@ def can_preview(file):
     return file.is_local() and file.has_extensions(".md") and file.size <= max_file_size
 
 
+@read_only_session()
 def preview(file):
     """Render Markdown."""
     try:

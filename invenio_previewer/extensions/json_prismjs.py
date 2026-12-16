@@ -9,6 +9,7 @@ from collections import OrderedDict
 from operator import truediv
 
 from flask import current_app, render_template
+from invenio_db.utils import read_only_session
 
 from ..proxies import current_previewer
 from ..utils import detect_encoding
@@ -25,6 +26,7 @@ def render(file):
         return json.dumps(json_data, indent=4, separators=(",", ": "))
 
 
+@read_only_session()
 def validate_json(file):
     """Validate a JSON file."""
     max_file_size = current_app.config.get(
@@ -77,6 +79,7 @@ def is_geojson(file):
         )
 
 
+@read_only_session()
 def preview(file):
     """Render the appropriate template with embed flag."""
     if is_geojson(file):

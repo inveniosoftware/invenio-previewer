@@ -7,6 +7,7 @@
 import xml.dom.minidom
 
 from flask import current_app, render_template
+from invenio_db.utils import read_only_session
 from invenio_i18n import gettext as _
 
 from ..proxies import current_previewer
@@ -30,6 +31,7 @@ def render(file):
             )
 
 
+@read_only_session()
 def validate_xml(file):
     """Validate an XML file."""
     max_file_size = current_app.config.get(
@@ -52,6 +54,7 @@ def can_preview(file):
     return file.is_local() and file.has_extensions(".xml") and validate_xml(file)
 
 
+@read_only_session()
 def preview(file):
     """Render appropiate template with embed flag."""
     return render_template(

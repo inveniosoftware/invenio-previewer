@@ -9,6 +9,7 @@ import zipfile
 
 from charset_normalizer import detect
 from flask import current_app, render_template
+from invenio_db.utils import read_only_session
 from invenio_i18n import gettext as _
 
 from ..proxies import current_previewer
@@ -101,6 +102,7 @@ def can_preview(file):
     return file.is_local() and file.has_extensions(".zip")
 
 
+@read_only_session()
 def preview(file):
     """Return the appropriate template and pass the file and an embed flag."""
     tree, limit_reached, error = make_tree(file)

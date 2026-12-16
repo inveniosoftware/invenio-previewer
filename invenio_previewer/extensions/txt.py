@@ -4,6 +4,7 @@
 """Text rendering."""
 
 from flask import current_app, render_template
+from invenio_db.utils import read_only_session
 
 from ..proxies import current_previewer
 from ..utils import detect_encoding
@@ -26,6 +27,7 @@ def can_preview(file):
     )
 
 
+@read_only_session()
 def preview(file):
     """Render Markdown."""
     return render_template(

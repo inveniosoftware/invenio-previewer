@@ -8,15 +8,21 @@
 
 import base64
 import json
+import os
 import re
 from html.parser import HTMLParser
+from zipfile import ZipFile
 
 import pytest
+import sqlalchemy as sa
 from flask import render_template_string, url_for
 from invenio_db import db
 from invenio_files_rest.models import ObjectVersion
 from mock import patch
 from six import BytesIO, b
+
+from invenio_previewer import config
+from invenio_previewer.proxies import current_previewer
 
 
 def create_file(record, filename, stream):
@@ -563,3 +569,99 @@ def test_view_macro_file_list(testapp):
         assert "<td>10 Bytes</td>" in result
         assert 'href="/record/1/files/test2.txt?download=1"' in result
         assert "<td>12.0 MB</td>" in result
+
+
+class StorageFile:
+    """In-memory file recording its session's transaction state when opened."""
+
+    def __init__(self, filename, data):
+        """Constructor."""
+        self.filename = filename
+        self.data = data
+        self.size = len(data)
+        self.uri = f"/files/{filename}"
+        self.opens = []
+
+    def is_local(self):
+        """Check if file is local."""
+        return True
+
+    def has_extensions(self, *exts):
+        """Check if file has one of the extensions."""
+        return os.path.splitext(self.filename)[1].lower() in exts
+
+    def open(self):
+        """Open the file, recording the state of the session's connection."""
+        pid = db.session.execute(sa.text("SELECT pg_backend_pid()")).scalar()
+        with db.engine.connect() as conn:
+            state = conn.execute(
+                sa.text("SELECT state FROM pg_stat_activity WHERE pid = :pid"),
+                {"pid": pid},
+            ).scalar()
+        self.opens.append(state)
+        return BytesIO(self.data)
+
+
+def zip_bytes():
+    """A ZIP archive with one file."""
+    fp = BytesIO()
+    with ZipFile(fp, "w") as zf:
+        zf.writestr("inside.txt", "a")
+    return fp.getvalue()
+
+
+@pytest.mark.parametrize(
+    "support, state", [(True, "idle"), (False, "idle in transaction")]
+)
+@pytest.mark.parametrize(
+    "filename, data, expected",
+    [
+        pytest.param("a.json", b'{"a": 1}', 'class="language-javascript"', id="json"),
+        pytest.param(
+            "a.json",
+            b'{"type": "Point", "coordinates": [1, 2]}',
+            'id="map"',
+            id="geojson-in-json",
+        ),
+        pytest.param(
+            "a.geojson",
+            b'{"type": "Point", "coordinates": [1, 2]}',
+            'id="map"',
+            id="geojson",
+        ),
+        pytest.param("a.xml", b"<a><b>1</b></a>", 'class="language-markup"', id="xml"),
+        pytest.param("a.md", b"# Title", "<h1>Title</h1>", id="markdown"),
+        pytest.param("a.txt", b"some text", "<pre>some text</pre>", id="txt"),
+        pytest.param("a.ipynb", notebook([]), "jp-Notebook", id="ipynb"),
+        pytest.param("a.zip", zip_bytes(), "inside.txt", id="zip"),
+    ],
+)
+def test_preview_reads_file_outside_transaction(
+    testapp, webassets, support, state, filename, data, expected
+):
+    """Test previews read the file without an open transaction."""
+    if not testapp.config["SQLALCHEMY_DATABASE_URI"].startswith("postgresql"):
+        pytest.skip("Reads the transaction state from pg_stat_activity.")
+
+    file = StorageFile(filename, data)
+    # Earlier tests in this module leave a narrower preference behind
+    preference = testapp.config["PREVIEWER_PREFERENCE"]
+    testapp.config["PREVIEWER_PREFERENCE"] = config.PREVIEWER_PREFERENCE
+    testapp.config["DB_READ_ONLY_SESSION_SUPPORT"] = support
+    try:
+        with testapp.test_request_context():
+            # A view reads the record and its files first, opening a transaction
+            db.session.execute(sa.text("SELECT 1"))
+            # Pick the previewer as the record views do
+            plugin = next(
+                p for p in current_previewer.iter_previewers() if p.can_preview(file)
+            )
+            html = str(plugin.preview(file))
+            db.session.rollback()
+    finally:
+        testapp.config["PREVIEWER_PREFERENCE"] = preference
+        testapp.config["DB_READ_ONLY_SESSION_SUPPORT"] = False
+
+    assert expected in html
+    assert file.opens
+    assert set(file.opens) == {state}
