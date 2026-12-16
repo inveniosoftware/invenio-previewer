@@ -9,6 +9,12 @@
 Changes
 =======
 
+Version v7.0.2 (released 2026-12-16)
+
+- fix(previewers): read files without holding a database transaction
+- fix: enable scrolling in txt and csv previews
+- build: bump min required Python to 3.11
+
 Version v7.0.1 (released 2026-12-01)
 
 - fix(zip): limit central directory size and warn on misaligned limits
@@ -43,7 +49,7 @@ Version v6.2.0 (released 2026-10-15)
 
 Version v6.1.2 (released 2026-10-06)
 
-- Sanitize harmful protocols in nbconvert markdown rendering 
+- Sanitize harmful protocols in nbconvert markdown rendering
 
 Version v6.1.1 (released 2026-09-28)
 
