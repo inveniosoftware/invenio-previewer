@@ -8,6 +8,10 @@
 Changes
 =======
 
+Version v5.2.4 (released 2026-12-16)
+
+- fix: enable horizontal scrolling in txt and csv previews
+
 Version v5.2.3 (released 2026-11-12)
 
 - chore: remove six
