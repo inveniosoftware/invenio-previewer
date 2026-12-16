@@ -92,6 +92,9 @@ previewer = WebpackThemeBundle(
                 "pdfjs-dist": "^5.0",
                 "replaywebpage": "^2.3.16",
             },
+            aliases={
+                "@scss/invenio_previewer": "scss/invenio_previewer",
+            },
             copy=[
                 # Copy the pdfjs-dist artifacts from `node_modules` into `static`
                 {

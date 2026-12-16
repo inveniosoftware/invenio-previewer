@@ -1,12 +1,13 @@
 {#
   SPDX-FileCopyrightText: 2021 Northwestern University.
+  SPDX-FileCopyrightText: 2026 KTH Royal Institute of Technology.
   SPDX-License-Identifier: MIT
 #}
 
 {%- extends config.PREVIEWER_ABSTRACT_TEMPLATE %}
 
 {% block panel %}
-<div id="text-previewer">
+<div id="text-previewer" class="scrollable-preview">
     <pre>{{ content }}</pre>
   {% if truncated %}
     <hr /><div class="banner">{{ _('Preview of large file truncated') }}</div>
