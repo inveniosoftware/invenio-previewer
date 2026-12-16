@@ -1,7 +1,21 @@
 /*
  * SPDX-FileCopyrightText: 2023 Dan Granville.
+ * SPDX-FileCopyrightText: 2026 KTH Royal Institute of Technology.
  * SPDX-License-Identifier: MIT
  */
+
+body:has(> .scrollable-preview) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  margin: 0;
+}
+
+.scrollable-preview {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
 
 #text-previewer {
   padding: 0.5em;
