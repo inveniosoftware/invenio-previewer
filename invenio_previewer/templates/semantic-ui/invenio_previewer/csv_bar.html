@@ -1,12 +1,13 @@
 {#
   SPDX-FileCopyrightText: 2015-2023 CERN.
+  SPDX-FileCopyrightText: 2026 KTH Royal Institute of Technology.
   SPDX-License-Identifier: MIT
 #}
 
 {%- extends config.PREVIEWER_ABSTRACT_TEMPLATE %}
 
 {% block panel %}
-<div id="app" data-csv-source="{{ file.uri }}" data-csv-size="{{file.size}}">
+<div id="app" class="scrollable-preview" data-csv-source="{{ file.uri }}" data-csv-size="{{file.size}}">
   <table class="ui selectable celled table unstackable">
     <thead id="table-header">
     </thead>
